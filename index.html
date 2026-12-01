@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "32de80ecee814213917d64a3dff8a92f"}'></script><!-- End Cloudflare Web Analytics -->
+<script defer src="https://cloud.umami.is/script.js" data-website-id="e2c07d9f-907a-4ca2-9ee9-d39f3f671cf4" data-domains="gvermeiren.github.io"></script>
 <style>
 /* ===== AI-wijs op het werk (startlab): thema.css =====
    Kleuren en lettertypes van het lab. Het bestand heeft twee delen:
@@ -1326,6 +1327,11 @@ const TEASER = {
      Weglaten of null: geen meting. Telt bezoeken, verwijzers, toestellen en landen, zonder cookies. */
   cloudflareAnalytics: '32de80ecee814213917d64a3dff8a92f',
 
+  /* Umami Cloud (1 dec 2026, datagebied EU): bezoeken én hoe ver bezoekers geraken. Weglaten of null: geen meting.
+     Gebeurtenissen: 'begin' (eerste keer naar de kaart), 'les-1.1' … 'les-2.3' (les afgerond), 'proefversie-uit' (slotscherm),
+     'halte-op-slot' (een halte op slot aangeklikt, met het haltenummer). Telt alleen op de domeinen in 'domeinen' (dus niet bij tests). */
+  umami: {websiteId: 'e2c07d9f-907a-4ca2-9ee9-d39f3f671cf4', domeinen: 'gvermeiren.github.io'},
+
   /* overschrijft velden van LAB */
   lab: {
     intro: 'Probeer de eerste twee haltes van een korte opleiding over AI op het werk. In ongeveer 25 minuten zie je wat een AI-tool doet en leer je hem een duidelijke opdracht geven. Je hebt geen voorkennis nodig en je oefent zonder echte AI-tool.'
@@ -1372,7 +1378,7 @@ const TEASER = {
   /* nieuwe tekst bij een weetje, op titel; null haalt het weetje weg */
   weetjes: {
     'Een opleiding van EDUVOLT': null,
-    'Privacy': 'De proefversie bewaart niets op je toestel. We tellen alleen hoeveel mensen de pagina bezoeken, zonder cookies. Je antwoorden blijven in je browser.'
+    'Privacy': 'De proefversie bewaart niets op je toestel. We tellen anoniem hoeveel mensen de pagina bezoeken en welke lessen ze afronden, zonder cookies. Je antwoorden blijven in je browser.'
   }
 };
 /* ---------- teaser-inhoud.js ---------- */
@@ -1577,7 +1583,8 @@ function mapMarkup(sel){const n=AREAS.length,plan=kantoorBPlan(n),measure=kantoo
    - kerncijfers: "2 van 8" haltes en de duur in minuten
    - de route op het welkomscherm toont het echte aantal lessen van de haltes op slot
    - na de laatste les een slotscherm (TEASER.slotscherm) in de plaats van het certificaat
-   - onderaan de pagina TEASER.voet */
+   - onderaan de pagina TEASER.voet
+   - met TEASER.umami: gebeurtenissen voor Umami (begin, les-<nr>, proefversie-uit, halte-op-slot), elk één keer per bezoek */
 (() => {
   const T = TEASER;
   /* geen opslag: de voortgang leeft alleen zolang de pagina openstaat */
@@ -1622,6 +1629,29 @@ function mapMarkup(sel){const n=AREAS.length,plan=kantoorBPlan(n),measure=kantoo
       const rn = li.querySelector('.rn'); if(rn) rn.textContent = `${a.nVol} ${a.nVol === 1 ? 'les' : 'lessen'} · op slot`;
     }));
     return uit;
+  };
+
+  /* meting met Umami: elke gebeurtenis één keer per bezoek; zonder Umami (of met een adblocker) gebeurt er niets */
+  const gemeten = new Set();
+  const meet = (naam, data) => {
+    if(!T.umami || gemeten.has(naam + (data ? JSON.stringify(data) : ''))) return;
+    gemeten.add(naam + (data ? JSON.stringify(data) : ''));
+    try{ if(window.umami && typeof window.umami.track === 'function') data ? window.umami.track(naam, data) : window.umami.track(naam); }catch(e){}
+  };
+  const oudNaarKaart = naarKaart;
+  naarKaart = function(...a){ meet('begin'); return oudNaarKaart(...a); };
+  const oudSlot = renderSlot;
+  renderSlot = function(...a){
+    const id = cur && cur.les && cur.les.id;
+    const el = oudSlot(...a);
+    if(id){ meet('les-' + id); if(id === L[L.length - 1].id) meet('proefversie-uit'); }
+    return el;
+  };
+  const oudPanel2 = panelFor;
+  panelFor = function(i){
+    const el = oudPanel2(i);
+    if(!AREAS[i].open && document.getElementById('panel')) meet('halte-op-slot', {halte: i + 1});
+    return el;
   };
 
   /* slotscherm in de plaats van het certificaat */
