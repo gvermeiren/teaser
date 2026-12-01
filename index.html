@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "32de80ecee814213917d64a3dff8a92f"}'></script><!-- End Cloudflare Web Analytics -->
 <style>
 /* ===== AI-wijs op het werk (startlab): thema.css =====
    Kleuren en lettertypes van het lab. Het bestand heeft twee delen:
@@ -1321,6 +1322,10 @@ const TEASER = {
   haltes: [1, 2],
   paden: ['jong'],
 
+  /* Cloudflare Web Analytics (1 dec 2026): de token van de site gvermeiren.github.io. Geen geheim: hij staat in de broncode.
+     Weglaten of null: geen meting. Telt bezoeken, verwijzers, toestellen en landen, zonder cookies. */
+  cloudflareAnalytics: '32de80ecee814213917d64a3dff8a92f',
+
   /* overschrijft velden van LAB */
   lab: {
     intro: 'Probeer de eerste twee haltes van een korte opleiding over AI op het werk. In ongeveer 25 minuten zie je wat een AI-tool doet en leer je hem een duidelijke opdracht geven. Je hebt geen voorkennis nodig en je oefent zonder echte AI-tool.'
@@ -1367,7 +1372,7 @@ const TEASER = {
   /* nieuwe tekst bij een weetje, op titel; null haalt het weetje weg */
   weetjes: {
     'Een opleiding van EDUVOLT': null,
-    'Privacy': 'De proefversie bewaart niets en stuurt niets door. Je antwoorden blijven in je browser zolang de pagina openstaat.'
+    'Privacy': 'De proefversie bewaart niets op je toestel. We tellen alleen hoeveel mensen de pagina bezoeken, zonder cookies. Je antwoorden blijven in je browser.'
   }
 };
 /* ---------- teaser-inhoud.js ---------- */
